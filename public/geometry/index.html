@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>正方体截面探究 · 高中数学</title>
+<meta name="description" content="旋转正方体，平移切面，观察三角形到六边形的变化。逐边查看截线所在的面，探究正六边形的形成条件。">
+<style>
+*{box-sizing:border-box}html{background:#edf2f5;color:#132c40;font:16px/1.5 "Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body,h1,h2,p{margin:0}body{min-width:310px}
+main{max-width:1720px;margin:auto;padding:0 clamp(14px,3.1vw,64px) 16px;display:grid;gap:15px;grid-template-rows:auto 1fr auto;min-height:100svh}
+header,.brand,.tools,.group,.viewtop,.viewbottom,.answerTitle,.line,.bar,.steps,.math,.reveal,.promptHead{display:flex;align-items:center}
+header{justify-content:space-between;padding-top:16px;gap:12px}
+.brand{gap:13px}h1{font-size:clamp(22px,2vw,33px);line-height:1.24;letter-spacing:.02em}.subject{display:block;color:#53697b;font-size:15px;margin-left:4px;padding-left:17px;border-left:1px solid #becdd6}
+button,input{font:inherit}button{background:#fff;color:#193446;font-weight:550;border:1px solid #c8d6df;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:background .14s,border-color .14s}
+button:hover{background:#e7f5f4;border-color:#66aea9}button:active{transform:translateY(1px)}button:focus-visible,canvas:focus-visible{outline:3px solid #e98129;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button svg{height:19px;width:19px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}.tools,.group{gap:9px}.tools button[aria-pressed=true]{background:#0d766d;color:white;border-color:#0d766d}
+.lesson{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(350px,1fr);gap:16px;min-height:410px;height:calc(100svh - 254px)}
+.stage,.analysis,.panel{border-radius:20px;overflow:hidden}
+.stage{position:relative;background:#102739;color:#fff;isolation:isolate}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;cursor:grab;touch-action:none}
+.stage canvas:active{cursor:grabbing}
+.viewtop,.viewbottom{position:absolute;left:18px;right:18px;justify-content:space-between;flex-wrap:wrap;gap:8px;pointer-events:none}
+.viewtop{top:15px}.viewbottom{bottom:15px}.viewtop button,.viewbottom button{pointer-events:auto}
+.stage button{background:#132f46eb;color:#dceffb;border:1px solid #476277;font-size:15px;padding:5px 13px;min-height:40px}
+.stage button:hover{background:#274862}
+.stage button[aria-pressed=true]{background:#155451;color:#aefff0;border-color:#4da79f}
+.hint{color:#c0d5e3;font-size:14px;display:flex;align-items:center;gap:8px}.hint svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#angle{display:flex;border-radius:11px;overflow:hidden;border:1px solid #547186;pointer-events:auto}
+#angle button{border-radius:0;border:none;padding:5px 13px}
+#angle button[aria-pressed=true]{background:#e5f3ff;color:#12304b}
+#angle button[aria-pressed=false]{background:#142c42;color:#d1e7f8}
+.analysis,.panel{background:white;border:1px solid #d7e1e7;box-shadow:0 2px 5px #25395205}
+.analysis{display:flex;flex-direction:column;min-width:0}
+.answer{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.answerTitle,.line{justify-content:space-between;gap:10px;padding:12px 21px}
+.answerTitle>span{font-weight:600;font-size:17px;letter-spacing:.04em}
+#name{font-size:clamp(21px,1.8vw,30px);font-weight:700;color:#ae4c0d}
+.flat{flex:1;position:relative;min-height:90px}
+.flat canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.line{min-height:58px;padding-top:9px;padding-bottom:9px;font-size:16px}
+.line button,.simple{color:#006f68;padding:4px 12px;min-height:38px;font-size:15px;border-color:#aed4d0}
+#measure{font-weight:600;color:#24475b;font-size:16px}
+#measure em{font-style:normal;font-weight:400}
+#proof{background:#f3f9f9;padding:14px 21px;border-top:1px solid #d6e9e7;display:flex;flex-direction:column;gap:8px;min-height:105px;justify-content:center}
+.promptHead{justify-content:space-between;gap:10px;color:#0a746c;font-size:15px;letter-spacing:.04em;font-weight:bold}
+#explain{padding:0;min-height:29px;color:#006b64;border:0;background:transparent;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#ask{line-height:1.57;font-size:clamp(17px,1.28vw,22px);font-weight:600}
+#why{color:#224956;font-size:clamp(15px,1.13vw,20px);line-height:1.55}
+#quiz{padding:26px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;background:linear-gradient(148deg,#fff 20%,#effaf8)}
+#quiz strong{font-size:16px;color:#03786f}#quiz h2{font-size:clamp(22px,1.85vw,34px);line-height:1.5}
+#quiz p{font-size:18px;color:#4d6675}#quiz button{align-self:flex-start}
+.panel{padding:15px 21px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.bar{gap:22px}.primary{color:white;background:#087d73;border-color:#087d73;min-width:111px;min-height:46px;font-weight:600}
+.primary:hover{background:#00665e;border-color:#00665e}
+.math{gap:10px;font-size:17px;white-space:nowrap}
+.math i{font:italic 20px Georgia,'Times New Roman',serif;color:#335165}
+output{font-size:21px;font-weight:700;color:#00756b;min-width:68px;text-align:right;font-variant-numeric:tabular-nums}
+.range{flex:1;display:flex;align-items:center;gap:14px;min-width:115px;color:#526a7e;font:italic 18px Georgia,serif}
+input[type=range]{cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent;flex:1;width:100%;margin:0;height:42px;min-width:35px;accent-color:#087d73}
+input[type=range]::-webkit-slider-runnable-track{height:7px;background:linear-gradient(to right,#0a897d 0%,#0a897d var(--p),#d5e0e6 var(--p));border-radius:5px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:23px;width:23px;border-radius:50%;border:3px solid #fff;background:#00796f;margin-top:-8px;box-shadow:0 0 0 1px #0d887e,0 2px 5px #0f6c6540}
+input[type=range]::-moz-range-track{height:7px;background:#d5e0e6;border-radius:5px}
+input[type=range]::-moz-range-thumb{height:18px;width:18px;border-radius:50%;border:3px solid #fff;background:#00796f}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.steps button{font-size:17px;letter-spacing:.01em;background:#f6f9fb;min-height:46px;gap:10px}
+.steps button:hover{background:#e5f4f1}.steps button[aria-pressed=true]{color:#075f58;background:#ddf5ef;border:1px solid #1b9687;font-weight:700}
+.steps button svg{width:24px;height:24px;stroke:#bf5c17;fill:#ffdda4;stroke-width:1.5}
+@media(min-width:1350px) and (min-height:830px){main{padding-bottom:22px;gap:20px}header{padding-top:21px}.lesson{height:calc(100svh - 290px)}.panel{padding:19px 26px;gap:15px}.line,.answerTitle{padding:15px 24px}#proof{padding:18px 24px;min-height:132px}.steps button{font-size:19px;min-height:50px}button{font-size:17px}}
+@media(max-height:730px) and (min-width:901px){main{gap:11px;padding-bottom:12px}header{padding-top:10px}.lesson{height:calc(100svh - 216px);min-height:350px}.panel{padding:11px 17px;gap:8px}.answerTitle,.line{padding:8px 17px}.line{min-height:48px}#proof{padding:9px 17px;gap:4px;min-height:88px}.stage button{min-height:36px}.viewtop{top:11px}.viewbottom{bottom:11px}}
+@media(max-width:1050px){.subject{display:none}.bar{gap:14px}.math i{font-size:18px}.math{gap:7px}.lesson{grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr)}}
+@media(max-width:900px){main{padding:0 13px 14px;gap:12px}.brand{gap:9px}.brand svg{width:34px}.tools{gap:6px}.tools button{padding:7px 10px}.lesson{height:auto;min-height:0;display:contents}.stage{height:clamp(336px,54svh,650px);order:1}.panel{order:2;padding:12px;gap:8px}.analysis{order:3;min-height:320px}.flat{min-height:178px}header{padding-top:11px}.steps{gap:6px}.steps button{padding:7px 6px;font-size:16px;gap:6px}.steps button svg{width:18px}.math i{display:none}#proof{min-height:92px}.bar{gap:11px}.range{gap:9px}.hint{font-size:13px}.tools .aux{display:none}}
+@media(max-width:560px){main{padding:0 9px 11px;gap:9px}.brand svg{width:27px}.brand{gap:6px}h1{font-size:19px;letter-spacing:0}.tools{gap:5px}.tools button{gap:4px;padding:6px 9px;min-height:40px;font-size:14px}.tools button svg{height:17px;width:17px}.tools #quizBtn svg{display:none}.stage{height:clamp(325px,47svh,465px)}.viewtop,.viewbottom{left:10px;right:10px}.viewtop{top:10px}.viewbottom{bottom:10px}.stage button,#angle button{font-size:13px;padding:5px 9px;min-height:37px}.group{gap:5px}.hint{font-size:12px}.hint svg{display:none}.bar{gap:10px}.bar button{padding:5px 9px;min-width:0;min-height:40px;gap:5px;font-size:15px}.range{min-width:90px;gap:7px;font-size:15px}.steps button{padding:5px 0;min-height:42px;gap:0;font-size:14px;letter-spacing:0}.steps button svg,.math{display:none}output{font-size:17px;min-width:51px}.panel{padding:9px 10px}.panel,.stage,.analysis{border-radius:15px}.answerTitle,.line{padding:9px 16px}#proof{padding:12px 16px}.flat{min-height:162px}.analysis{min-height:0}#quiz{padding:21px;gap:13px}.tools #quizBtn{padding:6px 8px}}
+@media(max-width:390px){.brand svg{display:none}.hint{display:none}.viewbottom{justify-content:flex-end}.steps{gap:4px}.steps button{font-size:13px}.stage button{font-size:12px}.tools #quizBtn{font-size:13px;min-height:38px}.tools button{padding:6px}h1{font-size:18px}.viewtop{gap:2px}.stage button,#angle button{padding:4px 6px}}
+button{transition:none}
+@media(max-width:900px){main{min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}.stage{max-height:520px}.line{flex-wrap:wrap}}
+@media(max-width:420px){.brand{gap:4px}.brand svg{display:none}.line{padding:8px 12px}#measure{font-size:14px}.line button{font-size:14px;padding:5px 8px}.tools button{padding:6px 8px}}
+@media(max-width:355px){.tools{gap:4px}.tools button{padding:6px}.tools #quizBtn{padding:6px 5px}.viewtop{left:7px;right:7px}.stage button,#angle button{font-size:12px}.panel{padding:8px 6px}.steps button{font-size:12px}.steps{gap:3px}.steps button:last-child{font-size:12px}.line button{font-size:13px}}
+.tools .demo{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#14534e;text-decoration:none;border:1px solid #accfca;background:#f9fffe;padding:7px 14px;min-height:44px;border-radius:10px;font-weight:550;white-space:nowrap}
+.demo svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.8}
+.tools .demo:hover,.tools .demo:focus-visible{background:#ddf5ef;border-color:#1b9687}
+@media(max-width:900px){.tools .demo{padding:7px 10px}.tools .demo span{display:none}}
+@media(max-width:560px){.tools .demo{padding:6px 9px;min-height:40px}.demo svg{width:17px;height:17px}}
+@media(max-width:400px){.tools .demo,.tools button{padding:5px 6px}.tools #quizBtn{padding:5px}.tools{gap:4px}.brand svg{display:none}header{gap:4px}}
+@media(max-width:355px){.tools .demo,.tools button{padding:4px;min-height:36px}.tools button svg,.tools .demo svg{width:16px;height:16px}h1{font-size:16px}.tools #quizBtn{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg aria-hidden="true" width="43" height="44" viewBox="0 0 48 48" fill="none"><path d="M24 2 44 13v22L24 46 4 35V13Z" stroke="#163b51" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 13 24 24 44 13M24 24v22" stroke="#163b51" stroke-width="2.3"/><path d="M4 22 24 11 44 22 24 34z" fill="#ffad48" fill-opacity=".94" stroke="#bd5c12" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 13 24 24 44 13M24 24v22" stroke="#163b51" stroke-width="2.3"/></svg>
+<h1>正方体截面探究</h1><span class="subject">高中数学 · 立体几何</span></div>
+<div class="tools">
+<a href="/geometry/demo.mp4" class="demo" target="_blank" rel="noopener" title="观看 29 秒演示视频" aria-label="观看 29 秒演示视频（新标签页）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path fill="currentColor" stroke="none" d="m10 8 6 4-6 4Z"/></svg><span>演示视频</span></a>
+<button id="quizBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 3 3L3 21Z"/><path d="M9.4 9.4a2.7 2.7 0 1 1 4.6 1.8L12 13m0 3h.01"/></svg><span>课堂提问</span></button>
+<button id="reset" aria-label="重置课件" title="重置课件"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.7 8.7 0 1 1 .6 6"/></svg><span class="aux">重置</span></button>
+<button id="full" aria-label="切换全屏" title="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg><span class="aux">全屏</span></button>
+</div>
+</header>
+<div class="lesson">
+<div class="stage">
+<canvas id="cube" tabindex="0" aria-label="可旋转的正方体。拖动或使用方向键调整视角，双击复位。"></canvas>
+<div class="viewtop">
+<div id="angle" role="group" aria-label="截面方向">
+<button id="slant" aria-pressed="true">斜切</button><button id="normal" aria-pressed="false">垂直于 AC₁</button>
+</div>
+<button id="diag" aria-pressed="true">体对角线</button>
+</div>
+<div class="viewbottom"><div class="hint"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg>拖动旋转</div>
+<div class="group"><button id="aim">正对截面</button><button id="home">还原视角</button></div>
+</div>
+</div>
+<aside class="analysis">
+<div class="answer" id="answer">
+<div class="answerTitle"><span>截面实形</span><strong id="name"></strong></div>
+<div class="flat"><canvas id="plane" aria-label="真实比例的截面。点选任意一条边，查看它在正方体上的位置。"></canvas></div>
+<div class="line"><span id="measure"></span><button id="side">逐边查看</button></div>
+<section id="proof">
+<div class="promptHead">想一想<button id="explain" aria-expanded="false">看解析</button></div>
+<p id="ask"></p><p id="why" hidden></p>
+</section>
+</div>
+<div id="quiz" hidden>
+<strong>先猜一猜</strong><h2>一个平面切过正方体内部，截面最多有几条边？</h2>
+<p>试着在图中找出每条截边所在的面。平移这个平面，你的猜想还成立吗？</p>
+<button class="primary" id="uncover">揭晓答案</button>
+</div>
+</aside>
+</div>
+<section class="panel" aria-label="控制切面">
+<div class="bar">
+<button class="primary" id="play"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" id="playIcon" d="M6 3L21 12 6 21Z"/></svg><span>播放</span></button>
+<label class="math" for="level">平移截面 <i>AP / AC₁</i></label>
+<div class="range"><span>A</span><input type="range" step=".5" min="0" max="100" value="50" id="level" aria-label="点 P 在体对角线 AC₁ 上的位置百分比"><span>C₁</span></div>
+<output for="level" id="pos">50%</output></div>
+<div class="steps" id="presets" role="group" aria-label="典型截面"></div>
+</section>
+</main>
+<script>
+'use strict';
+const EPS=1e-8,PI=Math.PI;
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.sqrt(dot(a,a)),unit=a=>mul(a,1/norm(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),mix=(x,y,k)=>x+(y-x)*k;
+const center=[.5,.5,.5],diag=[1,1,1],tilted=[2,3,4];
+const vertices=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+const letters=['A','B','C','D','A₁','B₁','C₁','D₁'];
+const faces=[
+ {ids:[0,1,2,3],axis:2,v:0},{ids:[4,5,6,7],axis:2,v:1},
+ {ids:[0,1,5,4],axis:1,v:0},{ids:[3,2,6,7],axis:1,v:1},
+ {ids:[0,3,7,4],axis:0,v:0},{ids:[1,2,6,5],axis:0,v:1}
+];
+faces.forEach(f=>{f.name=f.ids.map(i=>letters[i]).join('')});
+const edges=[];
+for(let i=0;i<8;i++) for(let j=i+1;j<8;j++){
+ if(norm(sub(vertices[i],vertices[j]))===1)edges.push({i,j,faces:faces.filter(f=>f.ids.includes(i)&&f.ids.includes(j))});
+}
+function basis(n){
+ const right=unit([-n[1],n[0],0]),up=unit(cross(n,right));
+ return {right,up};
+}
+function section(t,n){
+ const p=mul(diag,t),d=dot(p,n),{right,up}=basis(n);
+ const pts=[];
+ function push(a){if(!pts.some(b=>norm(sub(a,b))<EPS))pts.push(a)}
+ for(const {i,j} of edges){
+  const a=vertices[i],b=vertices[j],da=dot(a,n)-d,db=dot(b,n)-d;
+  if(Math.abs(da)<EPS)push(a);
+  if(Math.abs(db)<EPS)push(b);
+  if((da< -EPS&&db>EPS)||(db< -EPS&&da>EPS))push(add(a,mul(sub(b,a),da/(da-db))));
+ }
+ const c=mul(pts.reduce((a,b)=>add(a,b),[0,0,0]),1/pts.length);
+ const xy=a=>[dot(sub(a,c),right),-dot(sub(a,c),up)];
+ const arg=a=>Math.atan2(xy(a)[1],xy(a)[0]);
+ pts.sort((a,b)=>arg(a)-arg(b));
+ const flat=pts.map(xy),count=pts.length,sideFaces=[],lengths=[];
+ let area=0;
+ if(count>=3)for(let i=0;i<count;i++){
+   const j=(i+1)%count,a=pts[i],b=pts[j];
+   const f=faces.find(f=>Math.abs(a[f.axis]-f.v)<EPS&&Math.abs(b[f.axis]-f.v)<EPS);
+   sideFaces.push(f);lengths.push(norm(sub(a,b)));
+   area+=flat[i][0]*flat[j][1]-flat[j][0]*flat[i][1];
+ }
+ area=Math.abs(area)/2;
+ const regular=count===6&&Math.abs(n[0]-n[1])+Math.abs(n[1]-n[2])<EPS&&Math.abs(t-.5)<EPS;
+ const name=regular?'正六边形':({1:'一个顶点',3:'三角形',4:'四边形',5:'五边形',6:'六边形'})[count];
+ return {n,p,t,d,c,pts,flat,sideFaces,count,lengths,area,regular,name};
+}
+const topics=[
+ {t:.18,mode:0,name:'三角形'}, {t:.28,mode:0,name:'四边形'},
+ {t:.395,mode:0,name:'五边形'}, {t:.5,mode:0,name:'六边形'},
+ {t:.5,mode:1,name:'正六边形'}
+];
+function question(s){
+ if(s.count===1)return ['这个位置还会有多边形吗？','此时平面只接触一个顶点。把平面向内移动，就能截出一个多边形。'];
+ if(s.regular)return ['怎样证明它是正六边形？','平面垂直于体对角线且经过中心。六个交点都是棱的中点，它们到中心的距离和相邻两点间的距离均为棱长的 √2/2，恰好组成六个等边三角形。'];
+ if(s.count===3)return ['三条边分别在哪些面上？','依次查看每条截边。它的两个端点落在同一个正方形面上，平面与这个面的交线段就是截边。'];
+ if(s.count===4)return ['截面是四边形，就一定是矩形吗？','在这个方向上，四边形的两条对边位于一对平行的面上，另一对边不平行。这个反例是一个梯形。'];
+ if(s.count===5)return ['再平移一点，何时会多出一条边？','向正方体中心平移。当平面越过下一个顶点时，它开始截到第六个面，截面就从五边形变成了六边形。'];
+ return ['截面为什么最多只有六条边？','正方体有六个面。切过内部的平面与每个正方形面至多相交于一条线段，所以截面最多有六条边。眼前的截面恰好达到上限。'];
+}
+
+const font=' "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif';
+function pathOf(g,pts,close=false){
+ g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(close)g.closePath();
+}
+function line(g,a,b,color,w,dash=[]){
+ g.save();g.lineWidth=w;g.strokeStyle=color;g.setLineDash(dash);
+ pathOf(g,[a,b]);g.stroke();g.restore();
+}
+function poly(g,pts,fill,stroke,w=1){
+ pathOf(g,pts,true);
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(stroke){g.lineWidth=w;g.strokeStyle=stroke;g.stroke()}
+}
+function circle(g,p,r,fill,stroke,w=1){
+ g.beginPath();g.arc(p[0],p[1],r,0,PI*2);
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+}
+function label(g,x,y,txt,size,color,align='center',weight=600,outline=null){
+ g.save();g.textAlign=align;g.textBaseline='middle';g.font=weight+' '+size+'px'+font;
+ if(outline){g.lineWidth=4;g.strokeStyle=outline;g.strokeText(txt,x,y)}
+ g.fillStyle=color;g.fillText(txt,x,y);g.restore();
+}
+function grid(g,w,h,light=false){
+ const grad=g.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,Math.max(w*.7,h*.72));
+ grad.addColorStop(0,light?'#ffffff':'#193f59');grad.addColorStop(1,light?'#f7f9fb':'#091a30');
+ g.fillStyle=grad;g.fillRect(0,0,w,h);
+ const pitch=light?19:26;
+ g.fillStyle=light?'rgba(52,90,110,.12)':'rgba(194,220,249,.14)';
+ for(let x=w/2%pitch;x<w;x+=pitch)for(let y=h/2%pitch;y<h;y+=pitch)g.fillRect(x,y,1.45,1.45);
+}
+function scene(g,w,h,s,opt={}){
+ g.save();g.lineCap='round';g.lineJoin='round';
+ if(!opt.transparent)grid(g,w,h);
+ const az=opt.az??-.45,el=opt.el??.57,chosen=opt.side??-1;
+ const dir=[Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el)],{right,up}=basis(dir);
+ const size=Math.min((h-(opt.reserved??55))/1.79,(w-42)/1.73)*(opt.factor??1);
+ const cx=w/2,cy=h/2+(opt.offset??0);
+ const project=p=>[cx+dot(sub(p,center),right)*size,cy-dot(sub(p,center),up)*size];
+ const vv=vertices.map(project),qs=s.pts.map(project),a=vv[0],c=vv[6],p=project(s.p);
+ const facing=f=>dir[f.axis]*(f.v?1:-1)>EPS;
+ const visible=e=>e.faces.some(facing);
+ const k=clamp(size/235,.85,1.65);
+ for(const f of faces.filter(facing)){
+  poly(g,f.ids.map(i=>vv[i]),['rgba(83,164,223,.09)','rgba(107,200,247,.14)','rgba(75,172,229,.21)'][f.axis]);
+ }
+ for(const e of edges.filter(e=>!visible(e)))line(g,vv[e.i],vv[e.j],'#83aac5',1.55*k,[5*k,5*k]);
+ const selected=chosen>=0?s.sideFaces[chosen]:null;
+ if(selected)poly(g,selected.ids.map(i=>vv[i]),'rgba(67,238,221,.29)','#61e4d8',2*k);
+ if(opt.guide)line(g,a,c,'rgba(136,246,226,.85)',1.65*k,[6*k,5*k]);
+ if(qs.length>2){
+  const fill=g.createLinearGradient(0,cy-size*.8,0,cy+size*.8);
+  fill.addColorStop(0,'rgba(255,211,111,.92)');fill.addColorStop(.55,'rgba(255,174,65,.88)');fill.addColorStop(1,'rgba(252,117,35,.87)');
+  g.save();g.shadowColor='rgba(255,162,69,.28)';g.shadowBlur=12*k;
+  poly(g,qs,fill,'#ffde99',2.8*k);g.restore();
+ }
+ for(const e of edges.filter(visible))line(g,vv[e.i],vv[e.j],'#c1e4fc',2.05*k);
+ for(const v of vv)circle(g,v,2.9*k,'#d0e9fb');
+ if(selected)line(g,qs[chosen],qs[(chosen+1)%qs.length],'#fff9df',5.4*k);
+ if(opt.guide){
+  const near=dot(diag,dir)>0?c:a;
+  line(g,p,near,'#7dfde5',1.8*k,[6*k,5*k]);
+  circle(g,p,5.5*k,'#60ecd5','#0c293e',2*k);
+ }
+ const used=[];
+ function nameAt(pos,x0,y0,txt,color,sz,dist){
+  const angle=Math.atan2(pos[1]-y0,pos[0]-x0);
+  const others=vv.concat(qs).concat(opt.guide?[p]:[]);
+  let min=Infinity,place;
+  for(const off of [0,.55,-.55,1.1,-1.1,1.68,-1.68,2.25,-2.25,PI]){
+    const x=pos[0]+dist*Math.cos(angle+off),y=pos[1]+dist*Math.sin(angle+off);
+    const score=Math.abs(off)+100*used.filter(q=>Math.hypot(q[0]-x,q[1]-y)<sz*1.55).length+
+     (x<15||x>w-15||y<12||y>h-12?200:0)+30*others.filter(q=>Math.hypot(q[0]-x,q[1]-y)<sz*.87).length;
+    if(score<min){min=score;place=[x,y]}
+  }
+  used.push(place);label(g,...place,txt,sz,color,'center',600,'#0c253d');
+ }
+ const endOn=norm(sub(c,a))<38*k;
+ if(opt.guide&&s.count>1&&!endOn){
+  const vx=c[0]-a[0],vy=c[1]-a[1];
+  nameAt(p,p[0]+vy,p[1]-vx,'P','#80ffed',17*k,19*k);
+ }
+ for(let i=0;i<8;i++){
+   if((opt.guide&&!endOn&&(i===0||i===6))||selected?.ids.includes(i)||opt.allNames){
+    nameAt(vv[i],cx,cy,letters[i],opt.guide&&(i===0||i===6)?'#9bffed':'#e7f6ff',16*k,18*k);
+   }
+ }
+ if(opt.guide&&endOn&&!selected)label(g,p[0],p[1]-20*k,'P',17*k,'#80ffed','center',600,'#0c253d');
+ if(qs.length>1)for(let i=0;i<qs.length;i++){
+   const active=selected&&(i===chosen||i===(chosen+1)%qs.length);
+   circle(g,qs[i],(active?6:4.7)*k,active?'#70ffeb':'#fff4d9','#c76212',1.7*k);
+ }
+ g.restore();
+}
+function faceView(g,w,h,s,chosen=-1,opt={}){
+ g.save();g.lineCap='round';g.lineJoin='round';
+ if(!opt.transparent)grid(g,w,h,true);
+ const spread=i=>Math.max(...s.flat.map(x=>Math.abs(x[i])));
+ const scale=Math.min((w-46)/1.52,(h-32)/1.42,(h-24)/(2*spread(1)||1),(w-28)/(2*spread(0)||1));
+ const pts=s.flat.map(x=>[w/2+x[0]*scale,h/2+x[1]*scale]);
+ if(s.count===1){circle(g,pts[0],5,'#f08b2e');g.restore();return pts}
+ const fill=g.createLinearGradient(0,0,w,h);
+ fill.addColorStop(0,'#ffe5a8');fill.addColorStop(1,'#ffb460');
+ poly(g,pts,fill,'#c85a0c',2.7);
+ if(s.regular&&chosen===-1){
+   const mid=[w/2,h/2];
+   pts.forEach(x=>line(g,mid,x,'#a35c25',1.45,[4,4]));
+   circle(g,mid,3,'#975416');
+ }
+ if(chosen>=0)line(g,pts[chosen],pts[(chosen+1)%pts.length],'#008579',6);
+ pts.forEach((x,i)=>{
+   const hit=chosen>=0&&(i===chosen||i===(chosen+1)%pts.length);
+   circle(g,x,hit?5.8:4.35,hit?'#007469':'#fffdf8',hit?'#004e48':'#bc530e',2);
+ });
+ g.restore();return pts;
+}
+
+const $=id=>document.getElementById(id);
+const state={az:-.46,el:.59,t:.5,mode:0,guide:true,side:-1,quiz:false,proof:false,run:false};
+let s,flatPts=[],playTimer=0,trans=0,inc=1,hold=0,previous=0,pointer=null;
+const nrm=()=>state.mode?diag:tilted;
+function mark(el,flag){el.setAttribute('aria-pressed',String(flag))}
+function setText(el,txt){if(el.textContent!==txt)el.textContent=txt}
+function fit(canvas,render){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(w<1||h<1)return;
+ const dpr=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
+ const W=Math.round(w*dpr),H=Math.round(h*dpr);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const ctx=canvas.getContext('2d');
+ ctx.setTransform(W/w,0,0,H/h,0,0);ctx.clearRect(0,0,w,h);
+ return render(ctx,w,h);
+}
+function draw3(){
+ fit($('cube'),(g,w,h)=>scene(g,w,h,s,{...state,reserved:w<580?97:92,offset:0}));
+}
+function paint(){
+ draw3();
+ if(!state.quiz)flatPts=fit($('plane'),(g,w,h)=>faceView(g,w,h,s,state.side))||[];
+}
+topics.forEach((item,i)=>{
+ const sec=section(item.t,item.mode?diag:tilted);
+ const mx=Math.max(...sec.flat.flat().map(Math.abs)),coords=sec.flat.map(p=>p.map(x=>(12+x*9.8/mx).toFixed(2)).join(',')).join(' ');
+ const b=document.createElement('button');
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><polygon points="'+coords+'"/></svg><span></span>';
+ b.onclick=()=>{stop();state.t=item.t;state.mode=item.mode;inc=1;clearExtras();sync()};
+ $('presets').appendChild(b);
+});
+function clearExtras(){state.side=-1;state.proof=false;hold=0}
+function sync(){
+ s=section(state.t,nrm());const text=question(s);
+ if(state.side>=s.sideFaces.length)state.side=-1;
+ $('answer').hidden=state.quiz;$('quiz').hidden=!state.quiz;
+ mark($('quizBtn'),state.quiz);setText($('quizBtn').querySelector('span'),state.quiz?'退出提问':'课堂提问');
+ mark($('slant'),!state.mode);mark($('normal'),state.mode);mark($('diag'),state.guide);
+ const val=+(state.t*100).toFixed(1);$('level').value=val;$('level').style.setProperty('--p',val+'%');
+ setText($('pos'),val+'%');setText($('name'),s.name);
+ $('level').setAttribute('aria-valuetext','AP 与 AC₁ 的比为 '+val+'%');
+ setText($('measure'),state.side===-1?(s.count>1?'棱长 1 · 面积 ≈ '+s.area.toFixed(3):'平面仅与顶点接触'):'所在面 '+s.sideFaces[state.side].name);
+ $('measure').title=state.side===-1?'正方体的棱长取 1':'高亮面包含选中的截边';
+ $('side').disabled=s.count<3;setText($('side'),state.side===-1?'逐边查看':state.side===s.count-1?'结束查看':'下一条边');
+ $('why').hidden=!state.proof;$('ask').hidden=state.proof;
+ $('explain').setAttribute('aria-expanded',String(state.proof));setText($('explain'),state.proof?'收起解析':'看解析');
+ setText($('ask'),text[0]);setText($('why'),text[1]);
+ [...$('presets').children].forEach((b,i)=>{
+   const item=topics[i];b.querySelector('svg').style.display=state.quiz?'none':'';
+   setText(b.querySelector('span'),state.quiz?'位置 '+(i+1):item.name);
+   mark(b,state.mode===item.mode&&Math.abs(state.t-item.t)<EPS);
+ });
+ paint();
+}
+function stop(){
+ state.run=false;cancelAnimationFrame(playTimer);previous=0;
+ $('playIcon').setAttribute('d','M6 3L21 12 6 21Z');setText($('play').querySelector('span'),'播放');
+}
+function step(now){
+ if(!state.run)return;
+ if(!previous)previous=now;
+ const dt=Math.min((now-previous)/1000,.09);previous=now;
+ if(hold>0)hold-=dt;
+ else{
+  let next=state.t+inc*dt/15;
+  const stops=state.mode?[.20,.50,.80]:[.18,.28,.395,.5,.605,.72,.82];
+  for(const x of stops)if((x-state.t)*inc>1e-7&&(next-x)*inc>=0){next=x;hold=1.1;break}
+  if(next>=1||next<=0){inc*=-1;hold=.25}
+  state.t=clamp(next,0,1);sync();
+ }
+ playTimer=requestAnimationFrame(step);
+}
+function play(){
+ if(state.run){stop();return}
+ clearExtras();if(state.t>=.999)inc=-1;if(state.t<=.001)inc=1;
+ state.run=true;previous=0;
+ $('playIcon').setAttribute('d','M5 3H10V21H5ZM14 3H19V21H14Z');setText($('play').querySelector('span'),'暂停');
+ sync();playTimer=requestAnimationFrame(step);
+}
+function tween(az,el){
+ cancelAnimationFrame(trans);
+ const a=state.az,e=state.el,da=Math.atan2(Math.sin(az-a),Math.cos(az-a)),start=performance.now();
+ const animate=now=>{
+  const t=clamp((now-start)/520,0,1),u=t*t*(3-2*t);
+  state.az=a+da*u;state.el=mix(e,el,u);draw3();
+  if(t<1)trans=requestAnimationFrame(animate);
+ };
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){state.az=az;state.el=el;draw3()}else trans=requestAnimationFrame(animate);
+}
+function restore(){tween(-.46,.59)}
+function reset(){
+ stop();cancelAnimationFrame(trans);inc=1;
+ Object.assign(state,{az:-.46,el:.59,mode:0,t:.5,guide:true,quiz:false});clearExtras();sync();
+}
+$('play').onclick=play;$('reset').onclick=reset;
+$('level').oninput=e=>{stop();state.t=Number(e.target.value)/100;inc=state.t===1?-1:1;clearExtras();sync()};
+$('home').onclick=restore;
+$('aim').onclick=()=>{const n=unit(nrm());tween(Math.atan2(n[1],n[0]),Math.asin(n[2]))};
+$('diag').onclick=()=>{state.guide=!state.guide;sync()};
+$('slant').onclick=()=>{stop();state.mode=0;clearExtras();sync()};
+$('normal').onclick=()=>{stop();state.mode=1;clearExtras();sync()};
+$('explain').onclick=()=>{stop();state.proof=!state.proof;sync()};
+$('side').onclick=()=>{stop();state.side=state.side===s.count-1?-1:state.side+1;sync()};
+$('quizBtn').onclick=()=>{stop();state.quiz=!state.quiz;clearExtras();if(state.quiz){state.t=.18;state.mode=0;inc=1}sync()};
+$('uncover').onclick=()=>{stop();state.quiz=false;state.mode=0;state.t=.5;state.proof=true;state.side=-1;sync()};
+$('plane').onclick=e=>{
+ if(flatPts.length<3)return;
+ const pos=[e.offsetX,e.offsetY];
+ let best=Infinity,found=-1;
+ for(let i=0;i<flatPts.length;i++){
+  const a=flatPts[i],v=sub(flatPts[(i+1)%flatPts.length],a),rel=sub(pos,a);
+  const dist=norm(sub(rel,mul(v,clamp(dot(rel,v)/dot(v,v),0,1))));
+  if(dist<best){best=dist;found=i}
+ }
+ stop();state.side=best<30&&found!==state.side?found:-1;sync();
+};
+const surface=$('cube');
+surface.onpointerdown=e=>{
+ if(!e.isPrimary)return;
+ cancelAnimationFrame(trans);surface.setPointerCapture(e.pointerId);
+ pointer={x:e.clientX,y:e.clientY,a:state.az,h:state.el};surface.style.cursor='grabbing';
+};
+surface.onpointermove=e=>{
+ if(pointer&&e.isPrimary){state.az=pointer.a-(e.clientX-pointer.x)*.009;
+ state.el=clamp(pointer.h+(e.clientY-pointer.y)*.009,-1.545,1.545);draw3()}
+};
+surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=()=>{pointer=null;surface.style.cursor='grab'};
+surface.ondblclick=restore;
+surface.onkeydown=e=>{
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();cancelAnimationFrame(trans);
+ state.az+=e.key==='ArrowLeft'?.1:e.key==='ArrowRight'?-.1:0;
+ state.el=clamp(state.el+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0),-1.545,1.545);draw3();
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(e.key>='1'&&e.key<='5'&&e.key.length===1)$('presets').children[Number(e.key)-1].click();
+});
+$('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{setText($('full').querySelector('span'),'请按 F11')}
+};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+document.addEventListener('fullscreenchange',()=>setText($('full').querySelector('span'),document.fullscreenElement?'退出全屏':'全屏'));
+window.addEventListener('resize',paint);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+sync();
+if(window.ResizeObserver){const observer=new ResizeObserver(paint);observer.observe(surface);observer.observe($('plane'))}
+
+</script>
+</body>
+</html>
